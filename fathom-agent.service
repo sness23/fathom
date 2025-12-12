@@ -1,0 +1,20 @@
+[Unit]
+Description=Fathom Scientific Data Indexing Agent
+Documentation=https://github.com/sness23/fathom
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/fathom-agent
+Restart=on-failure
+RestartSec=10
+
+# Security hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+ReadWritePaths=%h/.local/share/fathom %h/.config/fathom
+
+[Install]
+WantedBy=default.target
