@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security - Fathom</title>
+    <meta name="description" content="How Fathom protects your scientific data. Architecture, data flows, and verification steps.">
+    <style>
+        :root {
+            --bg: #fafafa;
+            --text: #1a1a1a;
+            --muted: #666;
+            --accent: #2563eb;
+            --border: #e5e5e5;
+            --code-bg: #1a1a1a;
+            --code-text: #e5e5e5;
+            --success: #16a34a;
+            --warning: #ca8a04;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Navigation */
+        nav {
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        nav .nav-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--text);
+        }
+
+        /* Header */
+        .page-header {
+            padding: 60px 0 40px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+        }
+
+        .page-header .lead {
+            font-size: 1.2rem;
+            color: var(--muted);
+        }
+
+        /* Content */
+        .content {
+            padding: 40px 0;
+        }
+
+        .content h2 {
+            font-size: 1.5rem;
+            margin: 48px 0 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .content h2:first-child {
+            margin-top: 0;
+            padding-top: 0;
+            border-top: none;
+        }
+
+        .content h3 {
+            font-size: 1.1rem;
+            margin: 32px 0 12px;
+        }
+
+        .content p {
+            margin-bottom: 16px;
+        }
+
+        .content ul, .content ol {
+            margin-bottom: 16px;
+            padding-left: 24px;
+        }
+
+        .content li {
+            margin-bottom: 8px;
+        }
+
+        /* Code blocks */
+        pre {
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+            font-family: 'SF Mono', Monaco, 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        code {
+            font-family: 'SF Mono', Monaco, 'Courier New', monospace;
+            font-size: 0.9em;
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            font-weight: 600;
+            background: #f5f5f5;
+        }
+
+        /* Callouts */
+        .callout {
+            padding: 20px;
+            border-radius: 8px;
+            margin: 24px 0;
+        }
+
+        .callout-warning {
+            background: #fef3c7;
+            border-left: 4px solid var(--warning);
+        }
+
+        .callout-success {
+            background: #dcfce7;
+            border-left: 4px solid var(--success);
+        }
+
+        .callout-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        /* Verification boxes */
+        .verify-box {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .verify-box h4 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+            margin-bottom: 12px;
+        }
+
+        /* Architecture diagram */
+        .diagram {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 24px;
+            margin: 24px 0;
+            overflow-x: auto;
+        }
+
+        .diagram pre {
+            background: white;
+            color: var(--text);
+            padding: 0;
+            margin: 0;
+        }
+
+        /* Footer */
+        footer {
+            padding: 40px 0;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .page-header h1 { font-size: 2rem; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <a href="/" class="logo">Fathom</a>
+            <ul class="nav-links">
+                <li><a href="/how-it-works">How It Works</a></li>
+                <li><a href="/security" class="active">Security</a></li>
+                <li><a href="/docs">Docs</a></li>
+                <li><a href="https://github.com/sness23/fathom">GitHub</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <header class="page-header">
+        <div class="container">
+            <h1>Security Model</h1>
+            <p class="lead">
+                You should be skeptical of any tool that scans your files.
+                Here's exactly how Fathom works—and how to verify our claims yourself.
+            </p>
+        </div>
+    </header>
+
+    <main class="content">
+        <div class="container">
+
+            <h2>Architecture Overview</h2>
+
+            <p>
+                Fathom is a local-first tool. All scanning, indexing, and report generation
+                happens on your machine. Network communication only occurs when you explicitly
+                send a report—and even then, you can inspect exactly what will be sent.
+            </p>
+
+            <div class="diagram">
+<pre>
+YOUR MACHINE
+┌────────────────────────────────────────────────────────────────┐
+│                                                                │
+│  ┌──────────────┐     ┌──────────────┐     ┌──────────────┐   │
+│  │ Your Files   │────►│   Scanner    │────►│   SQLite     │   │
+│  │ (.mtz, .mrc, │     │              │     │   Database   │   │
+│  │  .fasta...)  │     │ Reads only:  │     │              │   │
+│  └──────────────┘     │ - Extension  │     │ ~/.local/    │   │
+│                       │ - Size       │     │ share/fathom │   │
+│                       │ - Mtime      │     └──────────────┘   │
+│                       │ - Magic bytes│            │           │
+│                       │   (first 8)  │            │           │
+│                       └──────────────┘            ▼           │
+│                                            ┌──────────────┐   │
+│                                            │   Report     │   │
+│                                            │  Generator   │   │
+│                                            └──────────────┘   │
+│                                                   │           │
+│                                                   ▼           │
+│                                            ┌──────────────┐   │
+│                    YOU INSPECT ──────────► │  JSON Report │   │
+│                    BEFORE SEND             │  (metadata   │   │
+│                                            │   only)      │   │
+│                                            └──────────────┘   │
+│                                                   │           │
+└───────────────────────────────────────────────────┼───────────┘
+                                                    │
+                             ┌───────────────────────┘
+                             │  HTTPS (only on `fathom report send`)
+                             ▼
+                      ┌──────────────┐
+                      │    Server    │  Receives: counts, sizes, types
+                      │              │  Never: contents, names, paths
+                      └──────────────┘
+</pre>
+            </div>
+
+            <h2>What Fathom Reads</h2>
+
+            <p>During a scan, Fathom reads the following for each file:</p>
+
+            <table>
+                <tr>
+                    <th>Data</th>
+                    <th>Purpose</th>
+                    <th>Stored?</th>
+                </tr>
+                <tr>
+                    <td>File path</td>
+                    <td>Grouping files by project directory</td>
+                    <td>Yes, locally only</td>
+                </tr>
+                <tr>
+                    <td>File extension</td>
+                    <td>Initial type detection</td>
+                    <td>Yes</td>
+                </tr>
+                <tr>
+                    <td>File size</td>
+                    <td>Aggregate statistics</td>
+                    <td>Yes</td>
+                </tr>
+                <tr>
+                    <td>Modification time</td>
+                    <td>Date range calculation</td>
+                    <td>Yes</td>
+                </tr>
+                <tr>
+                    <td>First 8 bytes</td>
+                    <td>Magic byte detection (MTZ, MRC, HDF5)</td>
+                    <td>No</td>
+                </tr>
+            </table>
+
+            <div class="callout callout-success">
+                <div class="callout-title">What Fathom Never Reads</div>
+                <p>
+                    Fathom never reads file contents beyond the first 8 bytes (for magic number detection).
+                    It cannot see your structure factors, electron density maps, or sequence data.
+                </p>
+            </div>
+
+            <h2>What Reports Contain</h2>
+
+            <p>Reports contain <strong>aggregate metadata only</strong>. Here's a complete example:</p>
+
+<pre>{
+  "agent_id": "fthm-a1b2c3d4",
+  "hostname_hash": "7f83b1657ff1fc53...",
+  "generated_at": "2024-01-15T14:30:00Z",
+  "scan_summary": {
+    "directories_scanned": 847,
+    "files_total": 12453,
+    "files_indexed": 3291,
+    "total_bytes_indexed": 1284729384729
+  },
+  "datasets": [
+    {
+      "dataset_id": "proj-lysozyme-screen",
+      "path_hash": "a3f2c891d4e5f6...",
+      "file_counts": {
+        "mtz": 96,
+        "pdb": 96,
+        "cif": 12
+      },
+      "techniques": ["xray_crystallography"],
+      "tags": ["structure_factors", "possible_fragment_screen"],
+      "total_bytes": 4823947234,
+      "approx_date_range": {
+        "first_seen": "2023-06-01",
+        "last_modified": "2024-01-10"
+      }
+    }
+  ],
+  "policy": {
+    "send_paths": false,
+    "send_path_hashes": true,
+    "max_detail_level": "high_level_only"
+  }
+}</pre>
+
+            <p>Note what's <strong>not</strong> in the report:</p>
+            <ul>
+                <li>No file names</li>
+                <li>No directory paths (only hashes, and only if <code>send_path_hashes: true</code>)</li>
+                <li>No file contents</li>
+                <li>No actual hostname (SHA-256 hash only)</li>
+                <li>No user information</li>
+            </ul>
+
+            <h2>Privacy Controls</h2>
+
+            <p>You control what information is included in reports via <code>~/.config/fathom/config.yml</code>:</p>
+
+<pre># Privacy settings
+send_paths: false          # Never send actual directory paths
+send_path_hashes: true     # Send SHA-256 hashes of paths (for grouping)
+
+# Set both to false for maximum privacy:
+# send_paths: false
+# send_path_hashes: false</pre>
+
+            <h3>Path Hashing</h3>
+
+            <p>
+                When <code>send_path_hashes: true</code>, directory paths are SHA-256 hashed before
+                inclusion in reports. This allows grouping datasets without revealing your
+                directory structure.
+            </p>
+
+            <table>
+                <tr>
+                    <th>Actual Path</th>
+                    <th>Hash (truncated)</th>
+                </tr>
+                <tr>
+                    <td><code>/data/projects/lysozyme-screen</code></td>
+                    <td><code>a3f2c891d4e5f6...</code></td>
+                </tr>
+                <tr>
+                    <td><code>/home/jane/secret-project</code></td>
+                    <td><code>8b7d3f2a1e9c...</code></td>
+                </tr>
+            </table>
+
+            <p>
+                Hashes are one-way. The original path cannot be recovered from the hash.
+            </p>
+
+            <h2>Cryptographic Signatures</h2>
+
+            <p>
+                Reports are signed using Ed25519 to ensure authenticity and prevent tampering.
+            </p>
+
+            <ul>
+                <li><strong>Key generation:</strong> A keypair is generated during <code>fathom init</code></li>
+                <li><strong>Storage:</strong> Keys stored in <code>~/.local/share/fathom/keys/</code> with 0600 permissions</li>
+                <li><strong>Algorithm:</strong> Ed25519 (same as used by SSH, Signal, etc.)</li>
+            </ul>
+
+            <h2>Network Behavior</h2>
+
+            <table>
+                <tr>
+                    <th>Command</th>
+                    <th>Network Activity</th>
+                </tr>
+                <tr>
+                    <td><code>fathom init</code></td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td><code>fathom scan</code></td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td><code>fathom status</code></td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td><code>fathom report generate</code></td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td><code>fathom report show</code></td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td><code>fathom report send</code></td>
+                    <td>HTTPS POST to configured server</td>
+                </tr>
+            </table>
+
+            <div class="callout callout-warning">
+                <div class="callout-title">No Telemetry</div>
+                <p>
+                    Fathom does not include analytics, crash reporting, or any form of telemetry.
+                    The only network activity is the explicit <code>report send</code> command.
+                </p>
+            </div>
+
+            <h2>Verify It Yourself</h2>
+
+            <p>
+                Don't take our word for it. Here's how to verify each claim:
+            </p>
+
+            <div class="verify-box">
+                <h4>Verify: No network during scan</h4>
+<pre># In one terminal, monitor network:
+sudo tcpdump -i any -n host any
+
+# In another terminal:
+fathom scan
+
+# You'll see zero packets related to fathom</pre>
+            </div>
+
+            <div class="verify-box">
+                <h4>Verify: Report contents</h4>
+<pre># Generate and inspect a report:
+fathom report generate
+fathom report show
+
+# Or read the raw JSON:
+cat ~/.local/share/fathom/reports/report-*.json | jq .</pre>
+            </div>
+
+            <div class="verify-box">
+                <h4>Verify: What files are created</h4>
+<pre># Before install, check these directories:
+ls -la ~/.config/fathom/
+ls -la ~/.local/share/fathom/
+
+# After uninstall, verify they're gone:
+fathom uninstall
+ls -la ~/.config/fathom/      # Should not exist
+ls -la ~/.local/share/fathom/ # Should not exist</pre>
+            </div>
+
+            <div class="verify-box">
+                <h4>Verify: Source code</h4>
+<pre># Clone and read the scanner code:
+git clone https://github.com/sness23/fathom
+cat fathom/internal/scanner/scanner.go
+cat fathom/internal/report/report.go</pre>
+            </div>
+
+            <h2>Threat Model</h2>
+
+            <h3>What Fathom Protects Against</h3>
+            <ul>
+                <li>Unintentional data exposure (only metadata shared, never contents)</li>
+                <li>Path disclosure (hashing by default)</li>
+                <li>Report tampering (Ed25519 signatures)</li>
+                <li>Unauthorized report submission (requires explicit command)</li>
+            </ul>
+
+            <h3>What Fathom Does NOT Protect Against</h3>
+            <ul>
+                <li>Compromise of your local machine (if attacker has access, they can read your files directly)</li>
+                <li>Malicious modification of the Fathom binary (verify checksums, build from source)</li>
+                <li>Server-side breaches (reports on the server are only as secure as the server)</li>
+            </ul>
+
+            <h2>For IT Security Teams</h2>
+
+            <p>
+                If you're evaluating Fathom for institutional deployment, we provide:
+            </p>
+
+            <ul>
+                <li>Architecture documentation (this page)</li>
+                <li>Source code for audit (<a href="https://github.com/sness23/fathom">GitHub</a>)</li>
+                <li>Deployment options including air-gapped operation</li>
+                <li>Answers to common security questionnaires (SIG, CAIQ) on request</li>
+            </ul>
+
+            <p>
+                Contact <a href="mailto:security@fathom.science">security@fathom.science</a> for
+                security-specific questions or to schedule a review call.
+            </p>
+
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>
+                <a href="/">Home</a> ·
+                <a href="/docs">Docs</a> ·
+                <a href="https://github.com/sness23/fathom">GitHub</a> ·
+                <a href="mailto:hello@fathom.science">Contact</a>
+            </p>
+            <p style="margin-top: 12px;">Open source. Privacy first.</p>
+        </div>
+    </footer>
+</body>
+</html>

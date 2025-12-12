@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAQ - Fathom</title>
+    <style>
+        :root {
+            --bg: #fafafa;
+            --text: #1a1a1a;
+            --muted: #666;
+            --accent: #2563eb;
+            --border: #e5e5e5;
+            --code-bg: #f5f5f5;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        nav {
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        nav .nav-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+        }
+
+        .page-header {
+            padding: 60px 0 40px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+        }
+
+        .page-header .lead {
+            font-size: 1.1rem;
+            color: var(--muted);
+        }
+
+        .content {
+            padding: 40px 0;
+        }
+
+        .faq-section {
+            margin-bottom: 48px;
+        }
+
+        .faq-section h2 {
+            font-size: 1.3rem;
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .faq-item {
+            margin-bottom: 32px;
+        }
+
+        .faq-item h3 {
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+        }
+
+        .faq-item p {
+            color: var(--muted);
+            margin-bottom: 12px;
+        }
+
+        code {
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 0.9em;
+            background: var(--code-bg);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        pre {
+            background: var(--code-bg);
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 12px 0;
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+        }
+
+        footer {
+            padding: 40px 0;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            color: var(--muted);
+        }
+
+        footer a { color: var(--muted); }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <a href="/" class="logo">Fathom</a>
+            <ul class="nav-links">
+                <li><a href="/how-it-works">How It Works</a></li>
+                <li><a href="/security">Security</a></li>
+                <li><a href="/docs">Docs</a></li>
+                <li><a href="https://github.com/sness23/fathom">GitHub</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <header class="page-header">
+        <div class="container">
+            <h1>Frequently Asked Questions</h1>
+            <p class="lead">
+                Questions a careful researcher would ask before running software on their data.
+            </p>
+        </div>
+    </header>
+
+    <main class="content">
+        <div class="container">
+
+            <section class="faq-section">
+                <h2>Privacy & Security</h2>
+
+                <div class="faq-item">
+                    <h3>How do I know Fathom isn't uploading my data?</h3>
+                    <p>
+                        Three ways to verify:
+                    </p>
+                    <p>
+                        <strong>1. Monitor network traffic:</strong> Run <code>tcpdump -i any</code> while
+                        running <code>fathom scan</code>. You'll see zero network packets.
+                    </p>
+                    <p>
+                        <strong>2. Read the code:</strong> The scanner is at
+                        <code>internal/scanner/scanner.go</code>. It only reads file metadata
+                        and the first 8 bytes (magic numbers).
+                    </p>
+                    <p>
+                        <strong>3. Inspect reports:</strong> Run <code>fathom report show</code>
+                        to see exactly what would be sent. It's human-readable JSON.
+                    </p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>What data does Fathom actually read from my files?</h3>
+                    <p>
+                        For each file, Fathom reads:
+                    </p>
+                    <ul style="color: var(--muted); margin-left: 20px;">
+                        <li>File path (stored locally, hashed in reports)</li>
+                        <li>File extension</li>
+                        <li>File size</li>
+                        <li>Modification time</li>
+                        <li>First 8 bytes (for magic number detection—not stored)</li>
+                    </ul>
+                    <p>
+                        Fathom never reads file contents beyond those 8 bytes.
+                    </p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>Are my directory paths exposed?</h3>
+                    <p>
+                        By default, no. Paths are SHA-256 hashed before inclusion in reports.
+                        You can't reverse a hash to get the original path.
+                    </p>
+                    <p>
+                        You can disable even hashed paths:
+                    </p>
+<pre><code># In ~/.config/fathom/config.yml
+send_paths: false
+send_path_hashes: false</code></pre>
+                </div>
+
+                <div class="faq-item">
+                    <h3>Can I see exactly what will be sent before sending?</h3>
+                    <p>
+                        Yes. Always.
+                    </p>
+<pre><code>fathom report generate
+fathom report show</code></pre>
+                    <p>
+                        This displays the complete JSON report. Nothing is sent without your
+                        explicit <code>fathom report send</code> command.
+                    </p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>What if Fathom gets acquired or changes its policies?</h3>
+                    <p>
+                        Fathom is local-first by design. Even if the organization disappeared:
+                    </p>
+                    <ul style="color: var(--muted); margin-left: 20px;">
+                        <li>Your installation continues working</li>
+                        <li>Reports are stored locally</li>
+                        <li>You never have to send reports anywhere</li>
+                        <li>The code is open source—fork it if needed</li>
+                    </ul>
+                    <p>
+                        There's no cloud dependency or lock-in.
+                    </p>
+                </div>
+            </section>
+
+            <section class="faq-section">
+                <h2>Installation & Setup</h2>
+
+                <div class="faq-item">
+                    <h3>What are the system requirements?</h3>
+                    <p>
+                        <strong>To run:</strong> Linux or macOS, any architecture<br>
+                        <strong>To build from source:</strong> Go 1.21+
+                    </p>
+                    <p>
+                        Fathom is a single binary with no external dependencies.
+                    </p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>Does Fathom require root access?</h3>
+                    <p>
+                        No. Fathom runs as your normal user and only accesses files you
+                        have permission to read.
+                    </p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>Can I run Fathom on a shared filesystem (NFS, GPFS, Lustre)?</h3>
+                    <p>
+                        Yes. Fathom treats any mounted filesystem as local. It respects
+                        your user permissions—if you can read a file, Fathom can index it.
+                    </p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>How do I completely remove Fathom?</h3>
+<pre><code>fathom uninstall</code></pre>
+                    <p>
+                        This removes all config, database, reports, and keys. Then delete
+                        the binary:
+                    </p>
+<pre><code>rm $(which fathom)</code></pre>
+                </div>
+            </section>
+
+            <section class="faq-section">
+                <h2>Usage</h2>
+
+                <div class="faq-item">
+                    <h3>How long does a scan take?</h3>
+                    <p>
+                        Depends on the number of files and filesystem speed. Rough estimates:
+                    </p>
+                    <ul style="color: var(--muted); margin-left: 20px;">
+                        <li>10,000 files: ~30 seconds</li>
+                        <li>100,000 files: ~5 minutes</li>
+                        <li>1,000,000 files: ~45 minutes</li>
+                    </ul>
+                    <p>
+                        Network filesystems will be slower than local SSDs.
+                    </p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>Can I exclude certain directories?</h3>
+                    <p>
+                        Yes. Add patterns to your config:
+                    </p>
+<pre><code># ~/.config/fathom/config.yml
+exclude_patterns:
+  - "**/.git"
+  - "**/node_modules"
+  - "**/tmp"
+  - "**/backup-*"</code></pre>
+                </div>
+
+                <div class="faq-item">
+                    <h3>Can I scan multiple directories?</h3>
+                    <p>
+                        Yes. Either during init:
+                    </p>
+<pre><code>fathom init --path /data/crystallography --path /data/cryo-em</code></pre>
+                    <p>
+                        Or edit the config file to add more paths.
+                    </p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>How do I schedule automatic scans?</h3>
+                    <p>
+                        Enable scheduling in config:
+                    </p>
+<pre><code># ~/.config/fathom/config.yml
+schedule:
+  enabled: true
+  cron: "0 2 * * *"  # 2 AM daily</code></pre>
+                    <p>
+                        Then run the agent as a systemd service or directly:
+                    </p>
+<pre><code>fathom-agent</code></pre>
+                </div>
+            </section>
+
+            <section class="faq-section">
+                <h2>Reports & Data</h2>
+
+                <div class="faq-item">
+                    <h3>What file types does Fathom recognize?</h3>
+                    <p>
+                        Currently: MTZ, CIF/mmCIF, PDB, MRC, STAR, FASTA, FASTQ, HDF5,
+                        and Jupyter notebooks. We detect files using both extensions and
+                        magic bytes where applicable.
+                    </p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>Can I use Fathom without ever sending reports?</h3>
+                    <p>
+                        Absolutely. Many users run Fathom purely for local organization.
+                        The <code>report send</code> command is entirely optional.
+                    </p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>Where is data stored locally?</h3>
+<pre><code>~/.config/fathom/           # Configuration
+~/.local/share/fathom/
+├── index.db                # SQLite database
+├── reports/                # Generated reports
+└── keys/                   # Signing keys</code></pre>
+                </div>
+
+                <div class="faq-item">
+                    <h3>How do I export my data?</h3>
+                    <p>
+                        Reports are standard JSON files. The database is SQLite.
+                        You can query it directly:
+                    </p>
+<pre><code>sqlite3 ~/.local/share/fathom/index.db "SELECT * FROM files LIMIT 10"</code></pre>
+                </div>
+            </section>
+
+            <section class="faq-section">
+                <h2>Support</h2>
+
+                <div class="faq-item">
+                    <h3>How do I report a bug?</h3>
+                    <p>
+                        Open an issue on GitHub:<br>
+                        <a href="https://github.com/sness23/fathom/issues">github.com/sness23/fathom/issues</a>
+                    </p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>How do I request a feature?</h3>
+                    <p>
+                        Start a discussion on GitHub:<br>
+                        <a href="https://github.com/sness23/fathom/discussions">github.com/sness23/fathom/discussions</a>
+                    </p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>Is there commercial support available?</h3>
+                    <p>
+                        For institutional deployments, we offer support agreements.
+                        Contact <a href="mailto:support@fathom.science">support@fathom.science</a>.
+                    </p>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>
+                <a href="/">Home</a> ·
+                <a href="/docs">Docs</a> ·
+                <a href="/security">Security</a> ·
+                <a href="https://github.com/sness23/fathom">GitHub</a>
+            </p>
+        </div>
+    </footer>
+</body>
+</html>
